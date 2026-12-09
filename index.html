@@ -1,0 +1,12 @@
+<!doctype html><html lang=pt-BR><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta name=robots content=noindex><title>Painel</title><style>body{font:16px system-ui,sans-serif;margin:0;padding:24px;background:#f6f7f9;color:#1b1f24}
+@media (prefers-color-scheme:dark){body{background:#0f1115;color:#e6e8eb}}</style></head><body><p id=m>Abrindo...</p><script>
+const m=t=>document.getElementById('m').textContent=t, h=location.hash.slice(1);
+const de=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+if(!h) m('Link sem chave: nada a mostrar.');
+else fetch('painel.enc?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(async t=>{
+ const b=de(t.trim()), k=await crypto.subtle.importKey('raw',de(h),'AES-GCM',false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));
+ setTimeout(()=>location.reload(),600000); document.open(); document.write(new TextDecoder().decode(pt)); document.close();
+}).catch(()=>m('Chave errada ou painel indisponivel.'));
+</script></body></html>
